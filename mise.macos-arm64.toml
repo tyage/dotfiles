@@ -1,0 +1,14 @@
+[bootstrap.packages]
+"brew:ghq" = "latest"
+"brew:git" = "latest"
+"brew:git-lfs" = "latest"
+"brew:neovim" = "latest"
+"brew:p7zip" = "latest"
+"brew:peco" = "latest"
+"brew:tig" = "latest"
+"brew:tmux" = "latest"
+"brew:wget" = "latest"
+"brew:zsh" = "latest"
+
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/zsh"

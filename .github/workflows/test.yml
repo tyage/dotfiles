@@ -8,45 +8,63 @@ permissions:
   contents: read
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: recursive
+          persist-credentials: false
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5
+        with:
+          install: false
+          cache: false
 
       - name: Install test dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes tmux zsh
 
       - name: Check shell syntax
         run: |
-          bash -n scripts/macos.sh
-          zsh -n home/.zshrc home/.zshrc-darwin home/.zshrc-linux
+          for file in home/.zshrc home/.zshrc-{darwin,linux}; do
+            zsh -n "$file"
+          done
 
-      - name: Load zsh configuration
+      - name: Deploy twice in a temporary home
+        shell: bash
         run: |
-          test_home="$(mktemp -d)"
-          mkdir -p "$test_home/.homesick/repos"
-          ln -s "$GITHUB_WORKSPACE" "$test_home/.homesick/repos/dotfiles"
-          ln -s "$GITHUB_WORKSPACE/home/.oh-my-zsh" "$test_home/.oh-my-zsh"
-          ln -s "$GITHUB_WORKSPACE/home/.zshrc-linux" "$test_home/.zshrc-linux"
-          HOME="$test_home" zsh -df -c 'source "$GITHUB_WORKSPACE/home/.zshrc"'
+          export HOME="$(mktemp -d)"
+          mkdir -p "$HOME/.config"
+          touch "$HOME/.config/unmanaged"
+          mise trust --all
+          mise bootstrap --only dotfiles --yes
+          mise dot apply --yes
+          mise dot status --missing
+          test -f "$HOME/.config/unmanaged"
+          test "$HOME/.config/nvim" -ef "$HOME/.vim"
+          test "$HOME/.config/nvim/init.vim" -ef "$HOME/.vimrc"
+          test -f "$HOME/.oh-my-zsh/oh-my-zsh.sh"
+          test -f "$HOME/.local/share/dotfiles/vendor/dein.vim/autoload/dein.vim"
+          test -f "$HOME/.local/share/dotfiles/vendor/zsh-autosuggestions/zsh-autosuggestions.zsh"
+          test "$HOME/.config/mise/conf.d/dotfiles.toml" -ef mise/conf.d/dotfiles.toml
+          cd "$HOME"
+          zsh -df -c 'source ~/.zshrc && (( $+functions[mise] ))'
+
+      - name: Preview macOS setup
+        if: runner.os == 'macOS'
+        run: |
+          export HOME="$(mktemp -d)"
+          mise trust --all
+          mise bootstrap --only packages,user --dry-run
 
       - name: Load tmux configuration
+        if: runner.os == 'Linux'
         run: |
           tmux -L dotfiles-test -f "$GITHUB_WORKSPACE/home/.tmux.conf" new-session -d -s test
           tmux -L dotfiles-test show-options -g mouse | grep -Fx 'mouse on'
           tmux -L dotfiles-test kill-server
-
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check configuration syntax
-        run: |
-          bash -n scripts/macos.sh
-          zsh -n home/.zshrc home/.zshrc-darwin home/.zshrc-linux
-          brew bundle list --file "$GITHUB_WORKSPACE/Brewfile" >/dev/null

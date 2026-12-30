@@ -1,0 +1,15 @@
+[bootstrap.hooks.pre-dotfiles]
+run = 'git -C "{{ config_root }}" submodule update --init --recursive'
+
+[dotfiles]
+"~/.gitconfig" = "home/.gitconfig"
+"~/.tmux.conf" = "home/.tmux.conf"
+"~/.vim" = "home/.vim"
+"~/.vimrc" = "home/.vimrc"
+"~/.config/nvim" = "home/.vim"
+"~/.oh-my-zsh" = "home/.oh-my-zsh"
+"~/.zshrc" = "home/.zshrc"
+"~/.zshrc-darwin" = "home/.zshrc-darwin"
+"~/.zshrc-linux" = "home/.zshrc-linux"
+"~/.local/share/dotfiles/vendor" = "vendor"
+"~/.config/mise/conf.d/dotfiles.toml" = "mise/conf.d/dotfiles.toml"

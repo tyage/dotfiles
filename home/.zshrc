@@ -2,7 +2,7 @@
 export ZSH=$HOME/.oh-my-zsh
 ZSH_THEME="muse"
 
-plugins=(common-aliases git gem github ruby rbenv)
+plugins=(common-aliases git gem github ruby)
 
 # plugins for each os
 case "$OSTYPE" in
@@ -15,7 +15,7 @@ esac
 source "$ZSH/oh-my-zsh.sh"
 
 # auto-suggestions
-autosuggestions="$HOME/.homesick/repos/dotfiles/vendor/zsh-autosuggestions/zsh-autosuggestions.zsh"
+autosuggestions="$HOME/.local/share/dotfiles/vendor/zsh-autosuggestions/zsh-autosuggestions.zsh"
 if [[ -r "$autosuggestions" ]]; then
   source "$autosuggestions"
 fi
@@ -25,8 +25,6 @@ unset autosuggestions
 path=(
   "$HOME/bin"
   "$HOME/.local/bin"
-  "$HOME/.rbenv/shims"
-  /opt/homebrew/opt/ruby/bin
   /opt/homebrew/bin
   /usr/local/bin
   /usr/local/sbin
@@ -34,6 +32,10 @@ path=(
 )
 typeset -U path
 export PATH
+
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
 
 # lang
 export LANG=en_US.UTF-8

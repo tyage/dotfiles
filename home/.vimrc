@@ -5,7 +5,7 @@ endif
 
 " Required:
 let s:dein_dir = expand('~/.cache/dein')
-let s:dein_repo_dir = expand('~/.homesick/repos/dotfiles/vendor/dein.vim')
+let s:dein_repo_dir = expand('~/.local/share/dotfiles/vendor/dein.vim')
 execute 'set runtimepath^=' . fnamemodify(s:dein_repo_dir, ':p')
 
 " Required:

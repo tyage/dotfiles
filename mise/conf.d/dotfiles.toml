@@ -1,0 +1,4 @@
+# Also linked into the global conf.d so these work outside the checkout.
+[tools]
+node = "latest"
+ruby = "latest"
