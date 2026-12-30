@@ -1,2 +1,1 @@
-# Load the matching macOS configuration only on that platform.
 auto_env = true

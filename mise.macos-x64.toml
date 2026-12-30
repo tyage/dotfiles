@@ -1,6 +1,0 @@
-# mise's built-in brew manager skips Intel Macs.
-[bootstrap.hooks.pre-packages]
-run = "brew install ghq git git-lfs neovim p7zip peco tig tmux wget zsh"
-
-[bootstrap.user]
-login_shell = "/usr/local/bin/zsh"
