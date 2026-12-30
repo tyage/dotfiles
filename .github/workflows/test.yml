@@ -55,12 +55,20 @@ jobs:
           cd "$HOME"
           zsh -df -c 'source ~/.zshrc && (( $+functions[mise] ))'
 
-      - name: Preview macOS setup
-        if: runner.os == 'macOS'
+      - name: Check platform-specific bootstrap settings
+        shell: bash
         run: |
           export HOME="$(mktemp -d)"
-          mise trust --all
-          mise bootstrap --only packages,user --dry-run
+          origin="$(git remote get-url origin)"
+          cd "$HOME"
+          mise bootstrap --from "$origin" --from-dir "$GITHUB_WORKSPACE" \
+            --only packages,user --dry-run 2>&1 | tee preview.log
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            grep -F '/opt/homebrew/bin/zsh' preview.log
+          elif grep -Fq '/opt/homebrew/bin/zsh' preview.log; then
+            echo "Unexpected macOS login shell on $RUNNER_OS" >&2
+            exit 1
+          fi
 
       - name: Load tmux configuration
         if: runner.os == 'Linux'
