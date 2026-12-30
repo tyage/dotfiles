@@ -1,35 +1,19 @@
 # dotfiles
 
-my dotfiles
-
-[How to setup](https://github.com/tyage/dotfiles/wiki)
-
-## Requirements
-
-- Git
-- Ruby 3.2 or later
-- Homesick
-
 ## Install
 
-```sh
-gem install homesick
-homesick clone tyage/dotfiles
-homesick link dotfiles
-```
-
-On macOS, install the command-line tools in `Brewfile` with:
+Requires Git and [mise](https://mise.jdx.dev/getting-started.html).
+On Linux, install zsh first. On macOS, install the Xcode Command Line Tools
+and, on Intel Macs, [Homebrew](https://brew.sh/).
 
 ```sh
-~/.homesick/repos/dotfiles/scripts/macos.sh
+mise bootstrap --from https://github.com/tyage/dotfiles.git --from-dir ~/.dotfiles
 ```
+
+Check the Git identity in `~/.gitconfig`. On macOS, setup also changes the login shell to Homebrew zsh.
 
 ## Update
 
 ```sh
-homesick pull dotfiles
+mise bootstrap --from https://github.com/tyage/dotfiles.git --from-dir ~/.dotfiles --update
 ```
-
-The existing symlinks reflect pulled changes immediately. Run
-`homesick link dotfiles` interactively only when the repository adds a new
-managed path.
